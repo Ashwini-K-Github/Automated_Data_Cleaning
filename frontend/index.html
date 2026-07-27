@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cocoon | LLM-Guided Automated Data Cleaning Framework</title>
+    <!-- Google Fonts: Inter and Fira Code for code blocks -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for beautiful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glow-bg"></div>
+
+    <header class="main-header">
+        <div class="header-logo">
+            <i class="fa-solid fa-wand-magic-sparkles logo-icon"></i>
+            <h1>Cocoon <span class="subtitle">Data Cleaning Framework</span></h1>
+        </div>
+        <div class="step-indicator">
+            <div class="step-node active" id="step-node-1" data-step="1">
+                <span class="node-num">1</span>
+                <span class="node-text">Upload</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-node" id="step-node-2" data-step="2">
+                <span class="node-num">2</span>
+                <span class="node-text">Profile</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-node" id="step-node-3" data-step="3">
+                <span class="node-num">3</span>
+                <span class="node-text">Analyze</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-node" id="step-node-4" data-step="4">
+                <span class="node-num">4</span>
+                <span class="node-text">Clean</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-node" id="step-node-5" data-step="5">
+                <span class="node-num">5</span>
+                <span class="node-text">Export</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- Sidebar for LLM API Settings -->
+        <aside class="settings-sidebar glass-panel">
+            <h2 class="sidebar-title"><i class="fa-solid fa-gears"></i> Engine Settings</h2>
+            
+            <div class="setting-group">
+                <label for="provider-select">LLM Provider</label>
+                <div class="select-wrapper">
+                    <select id="provider-select">
+                        <option value="Mock (Default)">Mock (Default)</option>
+                        <option value="OpenAI">OpenAI (GPT-4o)</option>
+                        <option value="Anthropic">Anthropic (Claude 3.5)</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down select-arrow"></i>
+                </div>
+            </div>
+
+            <div class="setting-group" id="api-key-group" style="display: none;">
+                <label for="api-key-input">API Key</label>
+                <div class="input-wrapper">
+                    <input type="password" id="api-key-input" placeholder="Enter API Key...">
+                    <i class="fa-solid fa-key input-icon"></i>
+                </div>
+                <small class="help-text">Your key remains local in your browser and is never stored on a server.</small>
+            </div>
+
+            <div class="connection-status" id="connection-status">
+                <span class="status-indicator success pulsing"></span>
+                <span class="status-text">Engine Ready: Mock Mode</span>
+            </div>
+            
+            <div class="info-card">
+                <h3><i class="fa-solid fa-lightbulb"></i> Cocoon Insight</h3>
+                <p>Cocoon statistically profiles columns, detects statistical anomalies, and leverages LLMs for context-aware semantic standardizations.</p>
+            </div>
+        </aside>
+
+        <!-- Dynamic Content Area -->
+        <section class="content-area">
+            
+            <!-- STEP 1: UPLOAD SCREEN -->
+            <div class="step-view active" id="step-view-1">
+                <div class="glass-panel text-center hero-card">
+                    <h2 class="hero-title">Intelligent LLM-Guided Semantic Data Cleaning</h2>
+                    <p class="hero-subtitle">Upload your CSV or Excel dataset to automatically profile structure, detect anomalies, and apply semantic intelligence.</p>
+                    
+                    <div class="upload-dropzone" id="upload-zone">
+                        <input type="file" id="file-input" accept=".csv,.xlsx,.xls" class="file-hidden">
+                        <div class="dropzone-content">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <h3>Drag & drop dataset here</h3>
+                            <p>or <span class="browse-link">browse files</span> from your computer</p>
+                            <span class="file-limits">Supports CSV, XLSX, XLS up to 50MB</span>
+                        </div>
+                    </div>
+
+                    <!-- Test Datasets Sandbox -->
+                    <div class="test-datasets">
+                        <p class="test-title">Quick Demo: Load a sample dataset with inconsistencies</p>
+                        <div class="test-btn-group">
+                            <button class="btn btn-secondary test-data-btn" data-type="students">
+                                <i class="fa-solid fa-graduation-cap"></i> Student Profile CSV
+                            </button>
+                            <button class="btn btn-secondary test-data-btn" data-type="customers">
+                                <i class="fa-solid fa-users"></i> Customer Cohort CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: PROFILE SCREEN -->
+            <div class="step-view" id="step-view-2">
+                <!-- Executive Dataset Profile Header Dashboard -->
+                <div class="executive-profile-header">
+                    <!-- File Metadata Panel -->
+                    <div class="glass-panel profile-meta-card">
+                        <h3 class="panel-heading"><i class="fa-solid fa-circle-info"></i> Dataset Information</h3>
+                        <div class="meta-info-grid">
+                            <div class="meta-item">
+                                <span class="meta-label">Dataset Name</span>
+                                <span class="meta-val" id="meta-filename">dataset.csv</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">File Size</span>
+                                <span class="meta-val" id="meta-filesize">0 KB</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Total Rows</span>
+                                <span class="meta-val" id="meta-rows">0</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Total Columns</span>
+                                <span class="meta-val" id="meta-cols">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Dataset Quality Gauge -->
+                    <div class="glass-panel profile-score-card">
+                        <h3 class="panel-heading"><i class="fa-solid fa-gauge-simple-high"></i> Initial Dataset Health</h3>
+                        <div class="score-container">
+                            <div class="score-ring">
+                                <svg class="ring-svg">
+                                    <circle class="ring-bg" cx="45" cy="45" r="38"></circle>
+                                    <circle class="ring-bar" id="score-ring-bar-before" cx="45" cy="45" r="38" style="stroke-dashoffset: 238.76;"></circle>
+                                </svg>
+                                <span class="score-text" id="score-text-before">0%</span>
+                            </div>
+                            <div class="score-details">
+                                <span class="score-label label-needs-cleaning" id="score-label-before">Needs Cleaning</span>
+                                <span class="score-sub">Based on missing cells, outliers, casing, and duplicate anomalies</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card glass-panel">
+                        <div class="kpi-icon-wrapper blue"><i class="fa-solid fa-table"></i></div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">Dimensions</span>
+                            <span class="kpi-val" id="profile-shape">0 Rows x 0 Cols</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass-panel">
+                        <div class="kpi-icon-wrapper orange"><i class="fa-solid fa-circle-exclamation"></i></div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">Statistical Anomalies</span>
+                            <span class="kpi-val" id="profile-anomalies">0 Detected</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass-panel">
+                        <div class="kpi-icon-wrapper red"><i class="fa-solid fa-clone"></i></div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">Duplicate Rows</span>
+                            <span class="kpi-val" id="profile-duplicates">0 Rows</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass-panel">
+                        <div class="kpi-icon-wrapper green"><i class="fa-solid fa-microchip"></i></div>
+                        <div class="kpi-info">
+                            <span class="kpi-label">Memory Footprint</span>
+                            <span class="kpi-val" id="profile-memory">0 KB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quality Issues Detailed Table -->
+                <div class="glass-panel table-panel">
+                    <h3 class="panel-heading"><i class="fa-solid fa-list-check"></i> Pre-Cleaning Anomaly Profiling</h3>
+                    <div class="table-scroll-container">
+                        <table class="data-table" id="quality-issues-table">
+                            <thead>
+                                <tr>
+                                    <th>Column Name</th>
+                                    <th>Data Type</th>
+                                    <th>Missing Records</th>
+                                    <th>Missing %</th>
+                                    <th>Outliers Count</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quality-issues-body">
+                                <tr><td colspan="6" class="text-center">No uploaded data</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Preview Table Card -->
+                <div class="glass-panel table-panel">
+                    <h3 class="panel-heading"><i class="fa-solid fa-table-list"></i> Raw Data Preview (First 10 Rows)</h3>
+                    <div class="table-scroll-container">
+                        <table class="data-table" id="raw-preview-table">
+                            <thead>
+                                <tr><th>No uploaded data</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Please upload a dataset first.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Columns Metadata Table -->
+                <div class="glass-panel table-panel">
+                    <h3 class="panel-heading"><i class="fa-solid fa-columns"></i> Column Statistical Profiling</h3>
+                    <div class="table-scroll-container">
+                        <table class="data-table" id="columns-profile-table">
+                            <thead>
+                                <tr>
+                                    <th>Column Name</th>
+                                    <th>Data Type</th>
+                                    <th>Missing Records</th>
+                                    <th>Unique Values</th>
+                                    <th>Unique Sample Values</th>
+                                </tr>
+                            </thead>
+                            <tbody id="columns-profile-body">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="btn-action-container">
+                    <button class="btn btn-primary" id="btn-goto-analyze">
+                        Proceed to Semantic Analysis <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 3: ANALYZE & RECOMMENDATIONS SCREEN -->
+            <div class="step-view" id="step-view-3">
+                <div class="glass-panel analysis-running-card text-center" id="analysis-loading" style="display: none;">
+                    <div class="spinner-container">
+                        <div class="double-bounce1"></div>
+                        <div class="double-bounce2"></div>
+                    </div>
+                    <h2 class="loading-title">Analyzing Dataset Semantics...</h2>
+                    <p class="loading-subtitle">Cocoon is combining statistical summaries with LLM context checks to identify typos, casing errors, pattern mismatches, and disguised nulls.</p>
+                </div>
+
+                <div id="analysis-results" style="display: none;">
+                    <div class="glass-panel summary-banner">
+                        <div class="banner-icon"><i class="fa-solid fa-brain"></i></div>
+                        <div class="banner-text">
+                            <h3>LLM Semantic Analysis Summary</h3>
+                            <p id="analysis-summary-text">...</p>
+                            <div class="estimated-summary-badge-group" id="estimated-changes-counts">
+                                <!-- Populated dynamically by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Prompt & Response Inspector -->
+                    <div class="glass-panel collapsible-panel" id="llm-inspector-panel">
+                        <div class="panel-header" id="btn-toggle-llm-inspector">
+                            <h3 class="panel-heading-inner"><i class="fa-solid fa-code"></i> LLM Prompts &amp; Response Details</h3>
+                            <i class="fa-solid fa-chevron-down toggle-icon"></i>
+                        </div>
+                        <div class="panel-body" id="llm-inspector-body" style="display: none;">
+                            <div class="inspector-section">
+                                <h4>System Prompt Sent to LLM</h4>
+                                <pre><code class="prompt-code" id="inspector-system-prompt">Loading prompt context...</code></pre>
+                            </div>
+                            <div class="inspector-section">
+                                <h4>User Prompt Sent to LLM</h4>
+                                <pre><code class="prompt-code" id="inspector-user-prompt">Loading user statistics...</code></pre>
+                            </div>
+                            <div class="inspector-section">
+                                <h4>Raw JSON Response Received</h4>
+                                <pre><code class="response-code" id="inspector-raw-response">Loading raw model response...</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel table-panel">
+                        <div class="panel-header-actions">
+                            <h3 class="panel-heading"><i class="fa-solid fa-clipboard-check"></i> Recommended Cleaning Operations</h3>
+                            <button class="btn btn-mini btn-secondary" id="btn-toggle-all-checks">Deselect All</button>
+                        </div>
+                        
+                        <div class="recommendations-container" id="recommendations-list">
+                            <!-- Populated dynamically with checklist items -->
+                        </div>
+                    </div>
+
+                    <div class="btn-action-container">
+                        <button class="btn btn-secondary" id="btn-back-to-profile"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                        <button class="btn btn-primary" id="btn-apply-cleaning">
+                            Execute Intelligent Cleaning <i class="fa-solid fa-gears"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 4: CLEANING CONSOLE SCREEN -->
+            <div class="step-view" id="step-view-4">
+                <!-- Processing Dashboard -->
+                <div class="processing-dashboard-grid">
+                    <!-- Progress Card -->
+                    <div class="glass-panel progress-card">
+                        <div class="progress-details">
+                            <span class="progress-label">Engine Cleaning Progress</span>
+                            <span class="progress-percentage" id="cleaning-progress-pct">0%</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" id="cleaning-progress-fill" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats Card -->
+                    <div class="glass-panel progress-metrics-card">
+                        <div class="metric-item">
+                            <span class="metric-lbl">Execution Time</span>
+                            <span class="metric-value" id="cleaning-exec-time">0.0s</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-lbl">Operations Applied</span>
+                            <span class="metric-value" id="cleaning-ops-count">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel console-panel">
+                    <div class="console-header">
+                        <div class="console-dots">
+                            <span class="dot red-dot"></span>
+                            <span class="dot yellow-dot"></span>
+                            <span class="dot green-dot"></span>
+                        </div>
+                        <div class="console-title">pandas_cleaning_engine.py - Console (<span id="console-executed-ops">0 Operations Executed</span>)</div>
+                        <div class="console-actions">
+                            <i class="fa-solid fa-copy copy-btn" title="Copy Trail"></i>
+                        </div>
+                    </div>
+                    <div class="console-body" id="console-output">
+                        <!-- Code execution trails printed here -->
+                    </div>
+                </div>
+
+                <div class="glass-panel table-panel" id="cleaned-preview-panel" style="display: none;">
+                    <h3 class="panel-heading"><i class="fa-solid fa-square-check"></i> Cleaned Data Preview</h3>
+                    <div class="table-scroll-container">
+                        <table class="data-table" id="cleaned-preview-table">
+                            <thead>
+                                <tr><th>No cleaned data</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Cleaning process has not run.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Operations Success Summary -->
+                <div class="glass-panel success-summary-panel" id="cleaning-success-summary" style="display: none;">
+                    <h3 class="panel-heading"><i class="fa-solid fa-square-check"></i> Cleaning Action Success Log</h3>
+                    <ul class="success-audit-list" id="cleaning-success-audit-list">
+                        <!-- Populated dynamically by JS -->
+                    </ul>
+                </div>
+                <div class="btn-action-container" id="console-nav-actions" style="display: none;">
+                    <button class="btn btn-primary" id="btn-goto-validation">
+                        Validate Cleaned Dataset <i class="fa-solid fa-shield-halved"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 5: EXPORT & VALIDATION SCREEN -->
+            <div class="step-view" id="step-view-5">
+                <!-- Validation Comparison Grid -->
+                <div class="validation-summary glass-panel">
+                    <h2 class="audit-heading"><i class="fa-solid fa-clipboard-check"></i> Data Quality Audit (Before vs After)</h2>
+                    <div class="audit-grid">
+                        <div class="audit-metric-card">
+                            <span class="audit-metric-label">Missing Values</span>
+                            <div class="audit-bar-wrapper">
+                                <span class="audit-val before" id="audit-missing-before">0</span>
+                                <i class="fa-solid fa-arrow-right-long audit-arrow"></i>
+                                <span class="audit-val after" id="audit-missing-after">0</span>
+                            </div>
+                            <span class="audit-badge green-badge" id="audit-missing-diff">0 Resolved</span>
+                        </div>
+                        
+                        <div class="audit-metric-card">
+                            <span class="audit-metric-label">Numerical Outliers</span>
+                            <div class="audit-bar-wrapper">
+                                <span class="audit-val before" id="audit-outliers-before">0</span>
+                                <i class="fa-solid fa-arrow-right-long audit-arrow"></i>
+                                <span class="audit-val after" id="audit-outliers-after">0</span>
+                            </div>
+                            <span class="audit-badge green-badge" id="audit-outliers-diff">0 Resolved</span>
+                        </div>
+
+                        <div class="audit-metric-card">
+                            <span class="audit-metric-label">Duplicate Rows</span>
+                            <div class="audit-bar-wrapper">
+                                <span class="audit-val before" id="audit-dup-before">0</span>
+                                <i class="fa-solid fa-arrow-right-long audit-arrow"></i>
+                                <span class="audit-val after" id="audit-dup-after">0</span>
+                            </div>
+                            <span class="audit-badge green-badge" id="audit-dup-diff">0 Resolved</span>
+                        </div>
+                        
+                        <div class="audit-metric-card">
+                            <span class="audit-metric-label">Row Dimensions</span>
+                            <div class="audit-bar-wrapper">
+                                <span class="audit-val before" id="audit-rows-before">0</span>
+                                <i class="fa-solid fa-arrow-right-long audit-arrow"></i>
+                                <span class="audit-val after" id="audit-rows-after">0</span>
+                            </div>
+                            <span class="audit-badge blue-badge" id="audit-rows-diff">No Change</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phone Number Validation Panel (Research Grade) -->
+                <div class="glass-panel table-panel" id="phone-validation-summary-card" style="display: none; margin-top: 1.5rem;">
+                    <h3 class="panel-heading"><i class="fa-solid fa-phone"></i> Phone Number Identifier Validation</h3>
+                    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem; line-height:1.4;">
+                        Identifiers like phone numbers are validated against structural standards (exactly 10 digits) but are never fabricated or imputed to protect analytical integrity.
+                    </p>
+                    <div class="table-scroll-container">
+                        <table class="data-table" id="phone-validation-table">
+                            <thead>
+                                <tr>
+                                    <th>Validation State</th>
+                                    <th>Before Cleaning</th>
+                                    <th>After Cleaning</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><b>Valid Phone Numbers (10 Digits)</b></td>
+                                    <td id="phone-valid-before">0</td>
+                                    <td id="phone-valid-after">0</td>
+                                    <td><span class="rec-badge active"><i class="fa-solid fa-circle-check"></i> Standardized</span></td>
+                                </tr>
+                                <tr>
+                                    <td><b>Invalid/Malformed (NaN)</b></td>
+                                    <td id="phone-invalid-before">0</td>
+                                    <td id="phone-invalid-after">0</td>
+                                    <td><span class="rec-badge outliers" id="phone-validation-status-badge">NaN Retained</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Export CTA Panel -->
+                <div class="glass-panel export-hero text-center">
+                    <div class="success-badge-pulse">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <h2 class="export-title">Dataset Cleaned Successfully</h2>
+                    
+                    <!-- Quality Scores Before vs After Dashboard -->
+                    <div class="export-quality-dashboard">
+                        <div class="export-score-card">
+                            <span class="score-card-lbl">Quality Score Before</span>
+                            <span class="score-card-val text-red" id="export-score-before">0%</span>
+                        </div>
+                        <div class="export-arrow-icon">
+                            <i class="fa-solid fa-angles-right"></i>
+                        </div>
+                        <div class="export-score-card">
+                            <span class="score-card-lbl">Quality Score After</span>
+                            <span class="score-card-val text-green" id="export-score-after">0%</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Download Options -->
+                    <div class="download-section">
+                        <p class="download-section-title" style="margin-bottom:0.25rem;"><i class="fa-solid fa-file-arrow-down"></i> Download Cleaned Dataset</p>
+                        <span class="download-sub-note" style="font-size:0.75rem; color:var(--text-muted); margin-bottom: 0.75rem; display: block; max-width: 450px; margin-left: auto; margin-right: auto; line-height: 1.4;"><i class="fa-solid fa-lightbulb" style="color:var(--color-secondary);"></i> <b>Tip:</b> CSV files are plain text. Download the <b>Excel</b> format for styled headings, auto-filters, auto-fitted columns, and text-preserved phone digits.</span>
+                        <div class="export-format-btn-group">
+                            <button class="btn btn-primary format-btn" id="btn-download-csv">
+                                <i class="fa-solid fa-file-csv"></i> CSV
+                            </button>
+                            <button class="btn btn-primary format-btn" id="btn-download-xlsx">
+                                <i class="fa-solid fa-file-excel"></i> Excel
+                            </button>
+                            <button class="btn btn-primary format-btn" id="btn-download-ods">
+                                <i class="fa-solid fa-file-invoice"></i> ODS
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="download-section" style="margin-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1.5rem;">
+                        <p class="download-section-title"><i class="fa-solid fa-file-pdf"></i> Download Cleaning Report</p>
+                        <button class="btn btn-large btn-secondary" id="btn-download-report">
+                            <i class="fa-solid fa-file-pdf"></i> PDF Report
+                        </button>
+                    </div>
+
+                    <div class="download-section" style="margin-top: 2rem;">
+                        <button class="btn btn-secondary" id="btn-restart" style="width: auto;">
+                            <i class="fa-solid fa-arrow-rotate-left"></i> Clean Another Dataset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <p>M.Sc. Project | LLM-Guided Automated Data Preprocessing and Intelligent ML Recommendation Framework</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
